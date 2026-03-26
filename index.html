@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Calculator 😎</title>
+<style>
+body{
+  margin:0; font-family:Arial; background:#0f0f0f; color:white; text-align:center;
+}
+#screen{
+  width:80%; margin:20px auto; padding:20px; font-size:28px;
+  background:black; border-radius:10px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  width:80%; margin:auto;
+}
+button{
+  padding:20px; font-size:20px; border:none; border-radius:10px;
+  background:#222; color:white; cursor:pointer;
+  transition:0.2s;
+}
+button:hover{ transform:scale(1.1); }
+.wide{ grid-column: span 2; }
+</style>
+</head>
+<body>
+
+<h1>😎 Smart Calculator</h1>
+<div id="screen">0</div>
+
+<div class="grid" id="buttons"></div>
+
+<script>
+const screen=document.getElementById("screen");
+const buttons=document.getElementById("buttons");
+
+let input="";
+
+const keys=[
+ '7','8','9','/',
+ '4','5','6','*',
+ '1','2','3','-',
+ '0','.','=','+',
+ 'C','⌫'
+];
+
+keys.forEach(k=>{
+ let btn=document.createElement("button");
+ btn.innerText=k;
+ if(k==='C') btn.classList.add('wide');
+ if(k==='⌫') btn.classList.add('wide');
+ btn.onclick=()=>press(k);
+ buttons.appendChild(btn);
+});
+
+function press(val){
+ if(val==='C'){
+  input="";
+  screen.innerText="0";
+  return;
+ }
+
+ if(val==='⌫'){
+  input = input.slice(0, -1);
+  screen.innerText = input || '0';
+  return;
+ }
+
+ if(val==='='){
+  try{
+   let result=calculate(input);
+   screen.innerText=result;
+   input=result.toString();
+
+   // fun effect (lekin natija to'g'ri qoladi)
+   document.body.style.background=`hsl(${Math.abs(result)*30},70%,20%)`;
+
+  }catch{
+   screen.innerText="ERROR";
+   input="";
+  }
+ }else{
+  input+=val;
+  screen.innerText=input;
+ }
+}
+
+function calculate(expr){
+ // basic safe eval
+ return Function('return ' + expr)();
+}
+</script>
+
+</body>
+</html>
